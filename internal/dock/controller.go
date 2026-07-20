@@ -90,6 +90,15 @@ func (c *Controller) waitQuiet(ctx context.Context) bool {
 		case <-ctx.Done():
 			return false
 		case <-c.triggers:
+			// Stop and drain before Reset so we never read a stale tick on
+			// the next iteration (required for correct behaviour on Go <1.23
+			// and harmless on ≥1.23).
+			if !timer.Stop() {
+				select {
+				case <-timer.C:
+				default:
+				}
+			}
 			timer.Reset(debounce)
 		case <-timer.C:
 			return true
