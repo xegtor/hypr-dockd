@@ -1,0 +1,14 @@
+[Unit]
+Description=Automatic Hyprland laptop docking display manager
+Documentation=https://github.com/xegtor/hypr-dockd
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/hypr-dockd
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=graphical-session.target
