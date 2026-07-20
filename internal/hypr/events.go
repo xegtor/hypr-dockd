@@ -38,14 +38,14 @@ func NewEventSource(log *slog.Logger) *EventSource {
 //
 // The socket disappearing (Hyprland restart, early daemon start) is not
 // fatal: Run keeps retrying with exponential backoff. It only returns when
-// ctx is cancelled, always with a nil error.
-func (s *EventSource) Run(ctx context.Context, notify func()) error {
+// ctx is cancelled.
+func (s *EventSource) Run(ctx context.Context, notify func()) {
 	backoff := initialBackoff
 	for {
 		start := time.Now()
 		err := s.watch(ctx, notify)
 		if ctx.Err() != nil {
-			return nil
+			return
 		}
 		// A connection that lived a long time was healthy; don't penalize
 		// the reconnect for earlier failures.
@@ -56,7 +56,7 @@ func (s *EventSource) Run(ctx context.Context, notify func()) error {
 			"err", err, "retry_in", backoff)
 		select {
 		case <-ctx.Done():
-			return nil
+			return
 		case <-time.After(backoff):
 		}
 		backoff = min(backoff*2, maxBackoff)

@@ -70,7 +70,7 @@ func run(configPath string) error {
 
 	errCh := make(chan error, 1)
 	go func() { errCh <- sensor.Watch(ctx, ctl.Trigger) }()
-	go func() { events.Run(ctx, ctl.Trigger) }() // retries internally; never fails
+	go events.Run(ctx, ctl.Trigger) // retries internally; returns only on ctx cancellation
 	go ctl.Run(ctx)
 
 	select {
