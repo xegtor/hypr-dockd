@@ -140,7 +140,7 @@ func (c *Controller) reconcile(ctx context.Context) {
 
 	c.log.Debug("reconciling",
 		"lid_closed", lidClosed,
-		"internal", monitorNames(internals),
+		"internal", lazyNames(internals),
 		"external_active", externalActive)
 
 	for _, internal := range internals {
@@ -182,10 +182,14 @@ func (c *Controller) isInternal(name string) bool {
 	return err == nil && ok
 }
 
-func monitorNames(monitors []hypr.Monitor) []string {
-	names := make([]string, len(monitors))
-	for i, m := range monitors {
+// lazyNames is a slog.LogValuer that defers building the name slice until
+// the log record is actually emitted (i.e. when debug level is enabled).
+type lazyNames []hypr.Monitor
+
+func (l lazyNames) LogValue() slog.Value {
+	names := make([]string, len(l))
+	for i, m := range l {
 		names[i] = m.Name
 	}
-	return names
+	return slog.AnyValue(names)
 }
