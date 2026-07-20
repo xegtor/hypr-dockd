@@ -92,11 +92,27 @@ func (s *Sensor) dbusLidClosed(ctx context.Context) (bool, error) {
 // suspended). Watch blocks until ctx is cancelled or the bus connection
 // drops; a dropped connection is returned as an error.
 func (s *Sensor) Watch(ctx context.Context, notify func()) error {
-	if err := s.conn.AddMatchSignal(
-		dbus.WithMatchSender(busName),
-		dbus.WithMatchObjectPath(objectPath),
-	); err != nil {
-		return fmt.Errorf("subscribe to logind signals: %w", err)
+	// Subscribe only to the two signal shapes we care about, so the process
+	// does not receive unrelated D-Bus traffic from the logind object.
+	for _, opts := range [][]dbus.MatchOption{
+		// PropertiesChanged on the Manager interface carries LidClosed updates.
+		{
+			dbus.WithMatchSender(busName),
+			dbus.WithMatchObjectPath(objectPath),
+			dbus.WithMatchInterface("org.freedesktop.DBus.Properties"),
+			dbus.WithMatchMember("PropertiesChanged"),
+		},
+		// PrepareForSleep fires on suspend/resume; we act on the resume edge.
+		{
+			dbus.WithMatchSender(busName),
+			dbus.WithMatchObjectPath(objectPath),
+			dbus.WithMatchInterface(iface),
+			dbus.WithMatchMember("PrepareForSleep"),
+		},
+	} {
+		if err := s.conn.AddMatchSignal(opts...); err != nil {
+			return fmt.Errorf("subscribe to logind signals: %w", err)
+		}
 	}
 
 	ch := make(chan *dbus.Signal, 16)
