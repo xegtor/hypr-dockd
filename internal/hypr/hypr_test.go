@@ -60,9 +60,9 @@ func TestIsMonitorEvent(t *testing.T) {
 		want bool
 	}{
 		{"monitoradded>>DP-1", true},
-		{"monitorremoved>>DP-1", true},
+		{"monitorremoved>>DP-1", false},
 		{"monitoraddedv2>>1,DP-1,Dell Inc. DELL U2720Q", true},
-		{"monitorremovedv2>>1,DP-1,Dell Inc. DELL U2720Q", true},
+		{"monitorremovedv2>>1,DP-1,Dell Inc. DELL U2720Q", false},
 		{"activewindow>>firefox,Title", false},
 		{"focusedmon>>DP-1,1", false},
 		{"workspace>>2", false},

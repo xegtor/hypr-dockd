@@ -18,7 +18,7 @@ import (
 // Modern Hyprland places it under $XDG_RUNTIME_DIR/hypr/<HIS>/, older
 // versions used /tmp/hypr/<HIS>/.
 const (
-	socketName    = ".socket2.sock"
+	socketName     = ".socket2.sock"
 	initialBackoff = 500 * time.Millisecond
 	maxBackoff     = 15 * time.Second
 )
@@ -34,7 +34,7 @@ func NewEventSource(log *slog.Logger) *EventSource {
 }
 
 // Run connects to the Hyprland event socket and calls notify for every
-// monitor added/removed event until ctx is cancelled.
+// monitor-added event until ctx is cancelled.
 //
 // The socket disappearing (Hyprland restart, early daemon start) is not
 // fatal: Run keeps retrying with exponential backoff. It only returns when
@@ -106,15 +106,15 @@ func (s *EventSource) watch(ctx context.Context, notify func()) error {
 	return errors.New("event stream closed")
 }
 
-// isMonitorEvent reports whether line announces a monitor (un)plug. This
-// covers both monitoradded/monitorremoved and their v2 variants.
+// isMonitorEvent reports whether line announces a monitor being added. Monitor
+// removals are intentionally ignored: undocking and suspend behaviour are left
+// to systemd-logind and the user's power management setup.
 func isMonitorEvent(line string) bool {
 	name, _, ok := strings.Cut(line, ">>")
 	if !ok {
 		return false
 	}
-	return name == "monitoradded" || name == "monitorremoved" ||
-		name == "monitoraddedv2" || name == "monitorremovedv2"
+	return name == "monitoradded" || name == "monitoraddedv2"
 }
 
 // socketPath locates the Hyprland event socket. It prefers the instance

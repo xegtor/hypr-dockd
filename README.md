@@ -1,27 +1,34 @@
 # hypr-dockd
 
-`hypr-dockd` is a small event-driven daemon for Hyprland laptops. It automatically manages the internal display when docking and undocking:
+`hypr-dockd` is a small event-driven daemon for Hyprland laptops. It manages only the internal display while the laptop is docked:
 
-- lid open → internal display enabled
-- lid closed + external display active → internal display disabled
-- lid closed + no external display active → internal display enabled
+- lid closes + at least one external display is active → internal display disabled
+- lid opens → internal display re-enabled
 
-The last rule is intentional: `hypr-dockd` should never leave you without an active display.
+That is the full policy for the initial release.
+
+## Design and non-goals
+
+`hypr-dockd` manages display state while docked. It intentionally does **not** manage suspend behaviour or undocking.
+
+In particular, when the lid is closed and the last external monitor is disconnected, `hypr-dockd` does not try to restore the internal display. Suspend, sleep inhibition, and undocking behaviour remain the responsibility of `systemd-logind` and the user's power management configuration.
+
+This keeps the daemon narrow and predictable: it applies the docked-display transition, and it leaves power policy to the tools already designed for it.
 
 ## How it works
 
 `hypr-dockd` listens for:
 
 - lid state changes from `systemd-logind` over D-Bus, with an ACPI fallback for older systems
-- monitor hotplug events from Hyprland's `.socket2.sock` IPC event stream
+- monitor-added events from Hyprland's `.socket2.sock` IPC event stream
 
-After each event burst, it waits for a short debounce window and then recomputes the current state from scratch using:
+After each relevant event burst, it waits for a short debounce window and then recomputes the current state from scratch using:
 
 ```sh
 hyprctl monitors all -j
 ```
 
-It only runs `hyprctl keyword monitor ...` when the internal display actually needs to change state.
+It only changes the internal display when one of the managed docked-workflow transitions is required. On legacy Hyprland configs it uses `hyprctl keyword monitor ...`; on newer Lua-parser configs it automatically falls back to `hyprctl eval 'hl.monitor({...})'` when Hyprland reports that `keyword` is unsupported.
 
 ## Requirements
 
@@ -87,7 +94,7 @@ internal_display = "eDP-*"
 
 ### `enable_rule`
 
-Full Hyprland monitor rule used when re-enabling the internal display. The literal placeholder `{name}` is replaced with the detected internal display name.
+Full Hyprland monitor rule used when re-enabling the internal display after the lid opens. The literal placeholder `{name}` is replaced with the detected internal display name.
 
 Example:
 
@@ -114,7 +121,7 @@ One of:
 
 ## Notes
 
-- `hypr-dockd` does not poll. It reacts to logind and Hyprland events.
+- `hypr-dockd` does not poll. It reacts to logind lid events and Hyprland monitor-added events.
 - The daemon retries Hyprland event socket connections with exponential backoff, so it can start before Hyprland is ready and survive compositor restarts.
 - Losing the system D-Bus connection is treated as unrecoverable; the process exits non-zero so systemd can restart it.
 

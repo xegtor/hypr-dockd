@@ -20,10 +20,11 @@ func TestDecide(t *testing.T) {
 		{"lid closed, internal on, external", true, false, true, actionDisable},
 		{"lid closed, internal off, external", true, true, true, actionNone},
 
-		// Lid closed without an active external display: never strand the
-		// user without a display.
+		// Lid closed without an active external display: hypr-dockd does not
+		// manage undocking or suspend behaviour, so it leaves the display state
+		// alone and lets logind/user power policy handle the situation.
 		{"lid closed, internal on, no external", true, false, false, actionNone},
-		{"lid closed, internal off, no external", true, true, false, actionEnable},
+		{"lid closed, internal off, no external", true, true, false, actionNone},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

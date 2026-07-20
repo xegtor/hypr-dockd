@@ -73,10 +73,9 @@ func TestReconcile(t *testing.T) {
 			wantEnabled: []string{"eDP-1,preferred,auto,1"},
 		},
 		{
-			name:        "external unplugged with lid closed: re-enable internal",
-			lid:         fakeLid{closed: true},
-			monitors:    []hypr.Monitor{internalOff},
-			wantEnabled: []string{"eDP-1,preferred,auto,1"},
+			name:     "external unplugged with lid closed: leave internal state alone",
+			lid:      fakeLid{closed: true},
+			monitors: []hypr.Monitor{internalOff},
 		},
 		{
 			name:     "lid closed, all externals disabled: keep internal on",

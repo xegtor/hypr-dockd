@@ -1,2 +1,6 @@
 # Local build outputs
 /hypr-dockd
+
+# Planning notes not shipped with releases
+/IMPLEMENTATION.md
+/IMPLEMENTATION_PLAN.md

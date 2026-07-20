@@ -17,20 +17,20 @@ const (
 // returns the transition required for the internal display — or actionNone
 // when the current state is already correct.
 //
-// The policy, directly from the project requirements:
+// The initial-release policy is intentionally narrow:
 //
 //	lid open                              → internal display enabled
 //	lid closed + active external display  → internal display disabled
-//	lid closed + no active external       → internal display enabled
-//	                                        (never strand the user
-//	                                        without a display)
+//	lid closed + no active external       → leave display state unchanged
+//
+// hypr-dockd does not manage undocking or suspend behaviour; that remains the
+// responsibility of systemd-logind and the user's power management setup.
 func decide(lidClosed, internalDisabled, externalActive bool) action {
-	wantDisabled := lidClosed && externalActive
 	switch {
-	case wantDisabled && !internalDisabled:
-		return actionDisable
-	case !wantDisabled && internalDisabled:
+	case !lidClosed && internalDisabled:
 		return actionEnable
+	case lidClosed && externalActive && !internalDisabled:
+		return actionDisable
 	default:
 		return actionNone
 	}
