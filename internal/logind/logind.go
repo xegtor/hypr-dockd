@@ -61,7 +61,7 @@ func (s *Sensor) Closed(ctx context.Context) (bool, error) {
 	if err == nil {
 		return closed, nil
 	}
-	if closed, acpiErr := probeACPICLosed(); acpiErr == nil {
+	if closed, acpiErr := probeACPIClosed(); acpiErr == nil {
 		return closed, nil
 	}
 	return false, fmt.Errorf("query lid state: %w", err)

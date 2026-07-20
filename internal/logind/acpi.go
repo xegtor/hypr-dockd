@@ -7,10 +7,10 @@ import (
 	"strings"
 )
 
-// probeACPICLosed reads the kernel's ACPI lid switch state from
-// /proc/acpi/button/lid/&#42;/state. It exists as a fallback for systems whose
+// probeACPIClosed reads the kernel's ACPI lid switch state from
+// /proc/acpi/button/lid/*/state. It exists as a fallback for systems whose
 // logind is too old to expose the LidClosed D-Bus property.
-func probeACPICLosed() (bool, error) {
+func probeACPIClosed() (bool, error) {
 	paths, err := filepath.Glob("/proc/acpi/button/lid/*/state")
 	if err != nil || len(paths) == 0 {
 		return false, fmt.Errorf("no ACPI lid state files found")
