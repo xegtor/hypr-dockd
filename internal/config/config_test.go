@@ -1,6 +1,7 @@
 package config
 
 import (
+	"log/slog"
 	"os"
 	"path/filepath"
 	"testing"
@@ -81,17 +82,18 @@ func TestLoadRejectsMalformedTOML(t *testing.T) {
 func TestLevel(t *testing.T) {
 	for _, tc := range []struct {
 		in   string
-		want int
+		want slog.Level
 	}{
-		{"debug", -4}, {"info", 0}, {"warn", 4}, {"warning", 4}, {"error", 8},
-		{"INFO", 0}, {" Warn ", 4},
+		{"debug", slog.LevelDebug}, {"info", slog.LevelInfo},
+		{"warn", slog.LevelWarn}, {"warning", slog.LevelWarn}, {"error", slog.LevelError},
+		{"INFO", slog.LevelInfo}, {" Warn ", slog.LevelWarn},
 	} {
 		got, err := Config{LogLevel: tc.in}.Level()
 		if err != nil {
 			t.Errorf("Level(%q): unexpected error %v", tc.in, err)
 		}
 		if got != tc.want {
-			t.Errorf("Level(%q) = %d, want %d", tc.in, got, tc.want)
+			t.Errorf("Level(%q) = %v, want %v", tc.in, got, tc.want)
 		}
 	}
 	if _, err := (Config{LogLevel: "nope"}).Level(); err == nil {

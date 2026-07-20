@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -95,20 +96,18 @@ func (c Config) Validate() error {
 	return nil
 }
 
-// Level converts LogLevel into a slog level integer. It is kept
-// dependency-free (no log/slog import) so the config package stays a pure
-// data holder; the mapping uses the same numeric values as slog.
-func (c Config) Level() (int, error) {
+// Level converts LogLevel into the corresponding slog.Level value.
+func (c Config) Level() (slog.Level, error) {
 	switch strings.ToLower(strings.TrimSpace(c.LogLevel)) {
 	case "debug":
-		return -4, nil
+		return slog.LevelDebug, nil
 	case "info":
-		return 0, nil
+		return slog.LevelInfo, nil
 	case "warn", "warning":
-		return 4, nil
+		return slog.LevelWarn, nil
 	case "error":
-		return 8, nil
+		return slog.LevelError, nil
 	default:
-		return 0, fmt.Errorf("log_level %q is not one of debug, info, warn, error", c.LogLevel)
+		return slog.LevelInfo, fmt.Errorf("log_level %q is not one of debug, info, warn, error", c.LogLevel)
 	}
 }

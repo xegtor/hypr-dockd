@@ -47,7 +47,7 @@ func run(configPath string) error {
 
 	level, _ := cfg.Level()
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
-		Level: slog.Level(level),
+		Level: level,
 	}))
 	log.Info("starting hypr-dockd", "version", version, "config", configPath)
 
