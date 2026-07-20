@@ -76,13 +76,19 @@ func (s *EventSource) watch(ctx context.Context, notify func()) error {
 	if err != nil {
 		return fmt.Errorf("connect %s: %w", path, err)
 	}
-	defer conn.Close()
 	s.log.Info("listening for Hyprland monitor events", "socket", path)
 
-	// Unblock ReadString promptly on shutdown instead of waiting for the
-	// next compositor event.
+	// connCtx is cancelled when this watch() call returns, which unblocks
+	// the closer goroutine below and prevents goroutine accumulation across
+	// reconnects.
+	connCtx, connCancel := context.WithCancel(ctx)
+	defer connCancel()
+
+	// Unblock the scanner promptly on shutdown instead of waiting for the
+	// next compositor event. The goroutine exits when connCtx is done,
+	// which happens at most once per watch() call.
 	go func() {
-		<-ctx.Done()
+		<-connCtx.Done()
 		conn.Close()
 	}()
 
